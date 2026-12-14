@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>لعبة التحليل الكهربائي</title>
+<style>
+  :root{
+    --bg:#0b1630; --bg2:#13234a; --card:#1a2d5c; --card2:#223a73;
+    --yellow:#ffd23f; --cyan:#3de0ff; --green:#3ddc84; --red:#ff5c6c; --text:#f3f6ff; --muted:#9db0dd;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;background:radial-gradient(circle at 20% 0%,#1b3270 0%,var(--bg) 60%);color:var(--text);
+    font-family:"Segoe UI",Tahoma,"Noto Sans Arabic","Noto Kufi Arabic",system-ui,sans-serif}
+  body{min-height:100vh}
+  #app{max-width:640px;margin:0 auto;padding:14px 14px 40px}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .pill{background:var(--card);border-radius:999px;padding:7px 14px;font-weight:700;font-size:15px;white-space:nowrap}
+  .pill b{color:var(--yellow)}
+  .back{background:none;border:1px solid var(--muted);color:var(--muted);border-radius:999px;padding:7px 14px;font-size:14px;cursor:pointer;font-family:inherit}
+  h1{font-size:28px;margin:6px 0 4px;line-height:1.3}
+  h2{font-size:21px;margin:6px 0 10px;line-height:1.4}
+  p.sub{color:var(--muted);margin:0 0 16px;line-height:1.7}
+  .hero{text-align:center;padding:18px 8px 6px}
+  .bolt{font-size:54px;filter:drop-shadow(0 0 14px rgba(255,210,63,.7))}
+  .menu{display:grid;gap:12px;margin-top:10px}
+  .mode{display:flex;align-items:center;gap:14px;background:var(--card);border:2px solid transparent;border-radius:18px;padding:16px;text-align:right;
+    color:var(--text);font-family:inherit;cursor:pointer;width:100%;transition:.15s}
+  .mode:active{transform:scale(.98)}
+  .mode:hover{border-color:var(--cyan)}
+  .mode .ic{font-size:34px;flex:none}
+  .mode .t{font-size:18px;font-weight:800}
+  .mode .d{font-size:13.5px;color:var(--muted);margin-top:2px;line-height:1.5}
+  .mode .st{margin-inline-start:auto;font-size:22px;flex:none}
+  .card{background:var(--card);border-radius:20px;padding:18px;margin-bottom:12px}
+  .btn{display:block;width:100%;border:0;border-radius:14px;padding:14px;font-size:17px;font-weight:800;font-family:inherit;cursor:pointer;
+    background:var(--yellow);color:#1b1b1b;margin-top:10px}
+  .btn.alt{background:var(--card2);color:var(--text)}
+  .btn:disabled{opacity:.4}
+  .ltr{direction:ltr;unicode-bidi:isolate;display:inline-block}
+  .eq{direction:ltr;text-align:center;background:#0d1a3b;border-radius:12px;padding:10px;margin:8px 0;font-size:17px;font-family:Consolas,monospace;color:var(--cyan)}
+
+  /* flashcards */
+  .flip{perspective:900px;height:260px;margin:6px 0 10px;cursor:pointer}
+  .flip-in{position:relative;width:100%;height:100%;transition:transform .5s;transform-style:preserve-3d}
+  .flip.on .flip-in{transform:rotateY(180deg)}
+  .face{position:absolute;inset:0;backface-visibility:hidden;border-radius:22px;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:20px;text-align:center;font-size:21px;line-height:1.7;font-weight:700}
+  .front{background:linear-gradient(135deg,#2a4aa8,#1a2d5c);border:2px solid var(--cyan)}
+  .back{}
+  .face.bk{transform:rotateY(180deg);background:linear-gradient(135deg,#6b4cc7,#3a2a85);border:2px solid var(--yellow);font-size:19px}
+  .hint{font-size:13px;color:var(--muted);font-weight:400;margin-top:10px}
+  .nav{display:flex;gap:10px}
+  .nav .btn{margin-top:0}
+  .dots{text-align:center;color:var(--muted);margin:4px 0 8px;font-size:14px}
+
+  /* quiz */
+  .bar{height:9px;background:#0d1a3b;border-radius:99px;overflow:hidden;margin-bottom:12px}
+  .bar i{display:block;height:100%;width:100%;background:var(--cyan);transform-origin:right;transition:width .2s linear}
+  .bar.low i{background:var(--red)}
+  .q{font-size:20px;font-weight:800;line-height:1.7;margin:4px 0 14px}
+  .opt{display:block;width:100%;text-align:right;background:var(--card2);color:var(--text);border:2px solid transparent;border-radius:14px;
+    padding:13px 14px;margin-bottom:9px;font-size:16.5px;font-family:inherit;line-height:1.6;cursor:pointer}
+  .opt.ok{background:#1c6b47;border-color:var(--green)}
+  .opt.no{background:#7a2633;border-color:var(--red)}
+  .opt:disabled{cursor:default}
+  .fb{border-radius:14px;padding:12px 14px;margin:6px 0;line-height:1.7;font-size:15.5px}
+  .fb.g{background:rgba(61,220,132,.15);border:1px solid var(--green)}
+  .fb.r{background:rgba(255,92,108,.15);border:1px solid var(--red)}
+  .meta{display:flex;justify-content:space-between;color:var(--muted);font-size:14px;margin-bottom:6px}
+  .streak{color:var(--yellow);font-weight:800}
+
+  /* match */
+  .mgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mcol{display:grid;gap:9px;align-content:start}
+  .mt{background:var(--card2);border:2px solid transparent;border-radius:12px;padding:12px 8px;font-size:14.5px;line-height:1.5;text-align:center;
+    color:var(--text);font-family:inherit;cursor:pointer;min-height:64px;display:flex;align-items:center;justify-content:center}
+  .mt.sel{border-color:var(--yellow);background:#3a4d94}
+  .mt.done{background:#1c6b47;border-color:var(--green);opacity:.55;pointer-events:none}
+  .mt.bad{background:#7a2633;border-color:var(--red);animation:shake .35s}
+  @keyframes shake{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+
+  /* sort */
+  .sortcard{background:linear-gradient(135deg,#2a4aa8,#1a2d5c);border:2px solid var(--cyan);border-radius:20px;min-height:130px;
+    display:flex;align-items:center;justify-content:center;text-align:center;padding:18px;font-size:21px;font-weight:800;line-height:1.7;margin:8px 0 14px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .two .btn{margin-top:0;padding:16px 8px;font-size:16px;line-height:1.4}
+  .a1{background:var(--cyan);color:#06222b}.a2{background:var(--yellow);color:#2b2100}
+
+  .result{text-align:center;padding:10px 0}
+  .big{font-size:64px;margin:6px 0}
+  .score-big{font-size:36px;font-weight:900;color:var(--yellow)}
+  .toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--yellow);color:#222;padding:8px 18px;border-radius:99px;font-weight:800;
+    z-index:9;animation:pop .25s}
+  @keyframes pop{from{transform:translate(-50%,-20px);opacity:0}}
+  .cells{display:flex;gap:6px;justify-content:center;margin-top:8px}
+  .cells span{font-size:26px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+/* ===================== بيانات الدرس ===================== */
+const CARDS = [
+  {f:"ما هي الفكرة الرئيسة للدرس؟", b:"وجود مصدر تيار كهربائي في التحليل الكهربائي يؤدي إلى حدوث تفاعل <b>غير تلقائي</b> في الخلايا الكهروكيميائية."},
+  {f:"ما هو التحليل الكهربائي؟", b:"استعمال الطاقة الكهربائية لإجبار تفاعل كيميائي غير تلقائي على الحدوث داخل خلية التحليل."},
+  {f:"كيف تشبّه التحليل الكهربائي بالشلال؟", b:"الماء ينزل من أعلى تلقائيًا (خلية جلفانية)، لكن رفعه للأعلى يحتاج مضخة طاقة (تحليل كهربائي)."},
+  {f:"لماذا تعود بطارية هاتفك للعمل بعد الشحن؟", b:"لأن الشاحن يضخ تيارًا يعكس التفاعل الكيميائي التلقائي داخل البطارية."},
+  {f:"ماذا يحدث في الخلية الجلفانية (خارصين ونحاس)؟", b:"يتأكسد الخارصين (أنود) وتنتقل الإلكترونات تلقائيًا إلى النحاس (كاثود) فيضيء المصباح."},
+  {f:"ماذا يحدث في خلية التحليل (خارصين ونحاس)؟", b:"تُجبر البطارية الإلكترونات على العودة؛ فيتأكسد النحاس (أنود) ويُختزل الخارصين (كاثود)."},
+  {f:"ما معادلة التحليل الكهربائي للماء؟ وما فائدتها؟", b:"<span class='ltr'>2H₂O(l) → 2H₂(g) + O₂(g)</span><br>إنتاج الهيدروجين النقي وقودًا نظيفًا لخلايا الوقود الفضائية."},
+  {f:"لماذا يجب أن يكون NaCl مصهورًا في خلية داون؟", b:"لأن الأيونات في الملح الصلب مقيدة، وبالانصهار تصبح حرة الحركة فتوصل التيار."},
+  {f:"ما وظيفة حجرة خلية داون؟", b:"تفصل الصوديوم عن الكلور لمنع تفاعلهما العنيف وتكوين الملح مجددًا."},
+  {f:"ما التفاعل الكلي في خلية داون؟", b:"<span class='ltr'>2Na⁺ + 2Cl⁻ → 2Na(l) + Cl₂(g)</span>"},
+  {f:"اذكر فوائد غاز الكلور", b:"التعقيم (مياه الشرب والمسابح)، التنظيف (منظفات ومبيضات)، وصناعة الورق والبلاستيك والأصباغ."},
+  {f:"اذكر فوائد فلز الصوديوم", b:"مبرّد سائل في المفاعلات النووية، مصابيح الصوديوم الغازية للشوارع، ويدخل في أملاح الطعام."},
+];
+
+const QUIZ = [
+  {q:"ما الذي يميز خلية التحليل الكهربائي؟", a:"تحتاج مصدر طاقة كهربائية خارجي لحدوث تفاعل غير تلقائي", w:["يحدث فيها تفاعل تلقائي ينتج تيارًا","لا تحتوي على أقطاب","تعمل بدون أي مصدر طاقة"], e:"التحليل الكهربائي يفرض تفاعلًا غير تلقائي بمصدر جهد خارجي."},
+  {q:"أي المعادلات يمثل التحليل الكهربائي للماء؟", a:"2H₂O → 2H₂ + O₂", w:["2H₂ + O₂ → 2H₂O","H₂O → H₂O₂","NaCl → Na + Cl"], e:"الماء يتفكك إلى غاز هيدروجين وغاز أكسجين.", ltr:true},
+  {q:"لماذا لا يمكن إعادة شحن بطارية الساعة العادية؟", a:"لأن تفاعلها التلقائي لا يُعكس بتيار خارجي في هذا النوع", w:["لأنها لا تحتوي مواد كيميائية","لأن الشاحن يضعف التفاعل","لأنها تعمل بالطاقة الشمسية"], e:"البطاريات القابلة للشحن فقط يمكن عكس تفاعلها بتيار خارجي."},
+  {q:"في الخلية الجلفانية (خارصين ونحاس) ماذا يتأكسد عند الأنود؟", a:"الخارصين", w:["النحاس","الماء","الكلور"], e:"يتأكسد الخارصين وتنتقل إلكتروناته تلقائيًا إلى النحاس."},
+  {q:"في خلية التحليل (خارصين ونحاس) أي فلز يتأكسد عند الأنود؟", a:"النحاس", w:["الخارصين","الصوديوم","الهيدروجين"], e:"البطارية تعكس اتجاه الإلكترونات: النحاس أنود (يتأكسد) والخارصين كاثود (يُختزل)."},
+  {q:"لماذا يُستخدم NaCl مصهورًا في خلية داون؟", a:"لتصبح الأيونات حرة الحركة وتوصل التيار", w:["ليصبح أرخص ثمنًا","لأن الملح الصلب يتفاعل مع الماء","لزيادة لون الكلور"], e:"في الملح الصلب الأيونات مقيّدة ولا توصل التيار."},
+  {q:"ماذا ينتج عند الكاثود في خلية داون؟", a:"فلز الصوديوم (Na)", w:["غاز الكلور (Cl₂)","غاز الأكسجين","غاز الهيدروجين"], e:"عند الكاثود يحدث الاختزال: Na⁺ + e⁻ → Na"},
+  {q:"ماذا ينتج عند الأنود في خلية داون؟", a:"غاز الكلور (Cl₂)", w:["فلز الصوديوم","غاز الهيدروجين","الماء"], e:"عند الأنود تحدث الأكسدة: 2Cl⁻ → Cl₂ + 2e⁻"},
+  {q:"ما سبب استخدام حجرة خاصة في خلية داون؟", a:"لفصل الصوديوم عن الكلور ومنع تفاعلهما العنيف", w:["لتبريد الخلية","لزيادة كمية الماء","لإنتاج الأكسجين"], e:"لو اختلطا لتكوّن الملح من جديد."},
+  {q:"أي مما يلي من استخدامات غاز الكلور؟", a:"تعقيم مياه الشرب والمسابح", w:["تبريد المفاعلات النووية","إضاءة الشوارع","صناعة البطاريات القابلة للشحن"], e:"الكلور مطهّر ومبيّض وله استخدامات صناعية."},
+  {q:"أي مما يلي من استخدامات فلز الصوديوم؟", a:"مبرّد سائل في المفاعلات النووية", w:["تعقيم المسابح","صناعة المبيضات","صناعة الورق"], e:"الصوديوم يعمل كمبرّد، ويُستخدم أيضًا في مصابيح الشوارع."},
+  {q:"التحليل الكهربائي للماء هو عكس عمل…", a:"خلية الوقود", w:["خلية داون","البطارية الجافة","المفاعل النووي"], e:"خلية الوقود تنتج الماء من الهيدروجين والأكسجين، والتحليل يفعل العكس."},
+  {q:"في تشبيه الشلال، ماذا يمثّل رفع الماء للأعلى؟", a:"خلية التحليل الكهربائي", w:["الخلية الجلفانية","مصهور الملح","القنطرة الملحية"], e:"رفع الماء يحتاج مضخة طاقة، كما يحتاج التحليل لمصدر تيار."},
+];
+
+const MATCH = [
+  ["التحليل الكهربائي","استعمال الطاقة الكهربائية لإجبار تفاعل غير تلقائي على الحدوث"],
+  ["الأنود","القطب الذي تحدث عنده الأكسدة"],
+  ["الكاثود","القطب الذي يحدث عنده الاختزال"],
+  ["خلية داون","تفكيك مصهور NaCl إلى صوديوم وكلور"],
+  ["الخلية الجلفانية","تفاعل تلقائي ينتج تيارًا يضيء المصباح"],
+  ["تحليل الماء","ينتج هيدروجين نقيًا لخلايا الوقود"],
+  ["الكلور Cl₂","يُستخدم في التعقيم والتنظيف وصناعة الورق"],
+  ["الصوديوم Na","مبرّد في المفاعلات ومصابيح الشوارع"],
+];
+
+const SORT_CELL = {
+  title:"جلفانية أم تحليل؟", a1:"خلية جلفانية", a2:"خلية تحليل كهربائي",
+  items:[
+    ["تفاعل تلقائي ينتج تيارًا",1],["تحتاج مصدر جهد خارجي",2],["يضيء المصباح",1],["تفاعل غير تلقائي",2],
+    ["الإلكترونات تعود بالإجبار",2],["يتأكسد الخارصين عند الأنود",1],["يتأكسد النحاس عند الأنود",2],
+    ["شحن بطارية الهاتف",2],["كالماء ينزل من أعلى للأسفل",1],["كالمضخة التي ترفع الماء للأعلى",2],
+    ["يُحوّل طاقة كيميائية إلى كهربائية",1],["تُستخدم لإنتاج الهيدروجين من الماء",2]
+  ]};
+const SORT_ELEC = {
+  title:"أنود أم كاثود؟", a1:"الأنود (أكسدة)", a2:"الكاثود (اختزال)",
+  items:[
+    ["<span class='ltr'>2Cl⁻ → Cl₂ + 2e⁻</span>",1],["<span class='ltr'>Na⁺ + e⁻ → Na</span>",2],
+    ["يتكوّن عنده غاز الكلور",1],["يتكوّن عنده فلز الصوديوم",2],
+    ["تفقد عنده الأيونات إلكترونات",1],["تكتسب عنده الأيونات إلكترونات",2],
+    ["القطب الذي تحدث عنده الأكسدة",1],["القطب الذي يحدث عنده الاختزال",2],
+    ["يُحوَّل عنده Cl⁻ إلى Cl₂",1],["يُحوَّل عنده Na⁺ إلى Na(l)",2]
+  ]};
+
+/* ===================== أدوات ===================== */
+const $app = document.getElementById("app");
+const state = {score:0, done:{cards:false,quiz:false,match:false,sort:false}, best:{quiz:0,match:0,sort:0}};
+const shuffle = a => { a=a.slice(); for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+let timer = null;
+function stopTimer(){ if(timer){clearInterval(timer);timer=null} }
+function toast(msg){ const t=document.createElement("div"); t.className="toast"; t.textContent=msg; document.body.appendChild(t); setTimeout(()=>t.remove(),1500); }
+function topbar(back=true){
+  return `<div class="top">${back?'<button class="back" onclick="home()">→ القائمة</button>':'<span></span>'}<div class="pill">⚡ النقاط: <b>${state.score}</b></div></div>`;
+}
+function addScore(n){ state.score+=n; }
+
+/* ===================== القائمة الرئيسية ===================== */
+function home(){
+  stopTimer();
+  const all = Object.values(state.done).every(Boolean);
+  const stars = Object.values(state.done).filter(Boolean).length;
+  $app.innerHTML = `
+    ${topbar(false)}
+    <div class="hero">
+      <div class="bolt">⚡</div>
+      <h1>تحدي التحليل الكهربائي</h1>
+      <p class="sub">الكيمياء الكهربائية • الدرس 3-4<br>اجمع أكبر عدد من النقاط في أربعة تحديات!</p>
+    </div>
+    <div class="menu">
+      <button class="mode" onclick="cards()"><span class="ic">🃏</span><span><div class="t">بطاقات المراجعة</div><div class="d">اقلب البطاقات وراجع أهم أفكار الدرس (+20 نقطة)</div></span><span class="st">${state.done.cards?'✅':''}</span></button>
+      <button class="mode" onclick="quiz()"><span class="ic">🏆</span><span><div class="t">مسابقة الأسئلة</div><div class="d">10 أسئلة بمؤقت ونقاط وسلسلة إجابات صحيحة</div></span><span class="st">${state.done.quiz?'✅':''}</span></button>
+      <button class="mode" onclick="match()"><span class="ic">🔗</span><span><div class="t">لعبة التوصيل</div><div class="d">صِل كل مصطلح بمعناه الصحيح</div></span><span class="st">${state.done.match?'✅':''}</span></button>
+      <button class="mode" onclick="sort(SORT_CELL,'cell')"><span class="ic">🔋</span><span><div class="t">جلفانية أم تحليل؟</div><div class="d">صنّف العبارات بسرعة</div></span><span class="st">${state.done.sort?'✅':''}</span></button>
+      <button class="mode" onclick="sort(SORT_ELEC,'elec')"><span class="ic">🧪</span><span><div class="t">أنود أم كاثود؟</div><div class="d">أكسدة أم اختزال في خلية داون</div></span><span class="st"></span></button>
+    </div>
+    ${all?`<div class="card result" style="margin-top:16px"><div class="big">🎓</div><div class="score-big">${state.score}</div><p class="sub">أكملت كل التحديات! يمكنك إعادة أي لعبة لتحسين نتيجتك.</p></div>`:
+      `<p class="sub" style="text-align:center;margin-top:16px">أنجزت ${stars} من 4 تحديات</p>`}
+  `;
+}
+
+/* ===================== البطاقات ===================== */
+function cards(){
+  let i=0, seen=new Set([0]);
+  const render=()=>{
+    $app.innerHTML = `${topbar()}
+      <h2>🃏 بطاقات المراجعة</h2>
+      <div class="dots">${i+1} / ${CARDS.length}</div>
+      <div class="flip" id="flip" onclick="this.classList.toggle('on')">
+        <div class="flip-in">
+          <div class="face front">${CARDS[i].f}<div class="hint">اضغط لقلب البطاقة</div></div>
+          <div class="face bk">${CARDS[i].b}</div>
+        </div>
+      </div>
+      <div class="nav">
+        <button class="btn alt" ${i==0?'disabled':''} id="p">السابقة</button>
+        <button class="btn" id="n">${i==CARDS.length-1?'إنهاء ✓':'التالية'}</button>
+      </div>`;
+    document.getElementById("p").onclick=()=>{i--;seen.add(i);render()};
+    document.getElementById("n").onclick=()=>{
+      if(i==CARDS.length-1){
+        if(!state.done.cards){state.done.cards=true;addScore(20);toast("+20 نقطة")}
+        home();
+      } else {i++;seen.add(i);render()}
+    };
+  };
+  render();
+}
+
+/* ===================== المسابقة ===================== */
+function quiz(){
+  stopTimer();
+  const qs = shuffle(QUIZ).slice(0,10);
+  let idx=0, right=0, streak=0, gained=0;
+  const T=20;
+  const render=()=>{
+    const q=qs[idx];
+    const opts=shuffle([{t:q.a,ok:true},...q.w.map(t=>({t,ok:false}))]);
+    let left=T, locked=false;
+    $app.innerHTML = `${topbar()}
+      <div class="meta"><span>السؤال ${idx+1} / ${qs.length}</span><span class="streak">${streak>=2?'🔥 سلسلة '+streak:''}</span></div>
+      <div class="bar" id="bar"><i id="fill"></i></div>
+      <div class="card"><div class="q">${q.q}</div><div id="opts"></div><div id="fb"></div></div>`;
+    const box=document.getElementById("opts");
+    const finish=(chosen)=>{
+      if(locked)return; locked=true; stopTimer();
+      [...box.children].forEach((b,k)=>{b.disabled=true; if(opts[k].ok)b.classList.add("ok"); else if(k===chosen)b.classList.add("no");});
+      let msg;
+      if(chosen>=0 && opts[chosen].ok){
+        const pts=10+Math.min(left,T)+ (streak>=2?5:0);
+        streak++; right++; gained+=pts; addScore(pts);
+        msg=`<div class="fb g">✅ إجابة صحيحة! <b>+${pts}</b> نقطة<br>${q.e}</div>`;
+      } else {
+        streak=0;
+        msg=`<div class="fb r">${chosen<0?'⏰ انتهى الوقت!':'❌ ليست الإجابة الصحيحة.'}<br>${q.e}</div>`;
+      }
+      document.getElementById("fb").innerHTML = msg + `<button class="btn" id="nx">${idx==qs.length-1?'عرض النتيجة':'التالي'}</button>`;
+      document.getElementById("nx").onclick=()=>{ idx++; idx<qs.length?render():end(); };
+    };
+    opts.forEach((o,k)=>{
+      const b=document.createElement("button"); b.className="opt"; b.innerHTML=o.t;
+      if(q.ltr) b.style.direction="ltr", b.style.textAlign="left";
+      b.onclick=()=>finish(k); box.appendChild(b);
+    });
+    const fill=document.getElementById("fill"), bar=document.getElementById("bar");
+    timer=setInterval(()=>{
+      left--; fill.style.width=(left/T*100)+"%"; if(left<=6)bar.classList.add("low");
+      if(left<=0) finish(-1);
+    },1000);
+  };
+  const end=()=>{
+    stopTimer();
+    const first=!state.done.quiz; state.done.quiz=true; state.best.quiz=Math.max(state.best.quiz,right);
+    const rank = right>=9?["🏅","بطل الكيمياء!"]:right>=7?["🥈","ممتاز!"]:right>=5?["🥉","جيد، حاول مرة أخرى"]:["📘","راجع البطاقات ثم أعد المحاولة"];
+    $app.innerHTML = `${topbar()}<div class="card result"><div class="big">${rank[0]}</div><h2>${rank[1]}</h2>
+      <p class="sub">أجبت صحيحًا على <b>${right}</b> من ${qs.length}</p><div class="score-big">+${gained}</div></div>
+      <button class="btn" onclick="quiz()">إعادة المسابقة</button><button class="btn alt" onclick="home()">القائمة</button>`;
+  };
+  render();
+}
+
+/* ===================== التوصيل ===================== */
+function match(){
+  stopTimer();
+  const pairs=shuffle(MATCH).slice(0,6);
+  const L=shuffle(pairs.map((p,i)=>({i,t:p[0]}))), R=shuffle(pairs.map((p,i)=>({i,t:p[1]})));
+  let selL=null, selR=null, found=0, errors=0, gained=0;
+  $app.innerHTML = `${topbar()}<h2>🔗 صِل المصطلح بمعناه</h2>
+    <p class="sub">اضغط مصطلحًا ثم معناه. كل وصلة صحيحة +15 نقطة، والخطأ -3.</p>
+    <div class="mgrid"><div class="mcol" id="L"></div><div class="mcol" id="R"></div></div><div id="end"></div>`;
+  const draw=(col,arr,side)=>{
+    const el=document.getElementById(col);
+    arr.forEach(x=>{
+      const b=document.createElement("button"); b.className="mt"; b.innerHTML=x.t; b.dataset.i=x.i; b.dataset.s=side;
+      b.onclick=()=>pick(b,side,x.i); el.appendChild(b);
+    });
+  };
+  draw("L",L,"L"); draw("R",R,"R");
+  const clear=(s)=>document.querySelectorAll(`.mt[data-s=${s}].sel`).forEach(b=>b.classList.remove("sel"));
+  function pick(b,side,i){
+    if(side==="L"){clear("L");selL={b,i};} else {clear("R");selR={b,i};}
+    b.classList.add("sel");
+    if(selL&&selR){
+      const a=selL,c=selR; selL=selR=null;
+      if(a.i===c.i){
+        a.b.classList.remove("sel");c.b.classList.remove("sel");a.b.classList.add("done");c.b.classList.add("done");
+        found++; gained+=15; addScore(15);
+        if(found===pairs.length) fin();
+      } else {
+        errors++; gained-=3; addScore(-3);
+        [a.b,c.b].forEach(x=>{x.classList.add("bad");setTimeout(()=>x.classList.remove("bad","sel"),400)});
+        document.querySelector(".pill b").textContent=state.score;
+        return;
+      }
+      document.querySelector(".pill b").textContent=state.score;
+    }
+  }
+  function fin(){
+    state.done.match=true;
+    const bonus = errors===0?20:0; if(bonus){addScore(bonus);gained+=bonus}
+    document.getElementById("end").innerHTML = `<div class="card result"><div class="big">${errors===0?'🌟':'👏'}</div>
+      <p class="sub">${errors===0?'بدون أخطاء! مكافأة +20':'أخطاؤك: '+errors}</p><div class="score-big">${gained>=0?'+':''}${gained}</div></div>
+      <button class="btn" onclick="match()">لعب مرة أخرى</button><button class="btn alt" onclick="home()">القائمة</button>`;
+    document.querySelector(".pill b").textContent=state.score;
+  }
+}
+
+/* ===================== التصنيف ===================== */
+function sort(set,key){
+  stopTimer();
+  const items=shuffle(set.items).slice(0,10);
+  let i=0, right=0, gained=0, lives=3;
+  const render=()=>{
+    if(i>=items.length||lives<=0) return end();
+    $app.innerHTML = `${topbar()}
+      <div class="meta"><span>${set.title}</span><span>${i+1} / ${items.length}</span></div>
+      <div class="cells">${[1,2,3].map(n=>`<span>${n<=lives?'❤️':'🖤'}</span>`).join("")}</div>
+      <div class="sortcard">${items[i][0]}</div>
+      <div class="two"><button class="btn a1" id="b1">${set.a1}</button><button class="btn a2" id="b2">${set.a2}</button></div>
+      <div id="fb"></div>`;
+    const ans=(n)=>{
+      document.getElementById("b1").disabled=document.getElementById("b2").disabled=true;
+      const ok = items[i][1]===n;
+      if(ok){right++;gained+=10;addScore(10)} else {lives--;}
+      document.getElementById("fb").innerHTML = `<div class="fb ${ok?'g':'r'}">${ok?'✅ صحيح +10':'❌ الإجابة الصحيحة: <b>'+(items[i][1]==1?set.a1:set.a2)+'</b>'}</div>
+        <button class="btn" id="nx">متابعة</button>`;
+      document.getElementById("nx").onclick=()=>{i++;render()};
+    };
+    document.getElementById("b1").onclick=()=>ans(1);
+    document.getElementById("b2").onclick=()=>ans(2);
+  };
+  const end=()=>{
+    if(key==="cell") state.done.sort=true;
+    const out = lives<=0;
+    $app.innerHTML = `${topbar()}<div class="card result"><div class="big">${out?'💥':right>=9?'🏅':'👍'}</div>
+      <h2>${out?'انتهت المحاولات':'أحسنت!'}</h2><p class="sub">إجابات صحيحة: <b>${right}</b> من ${items.length}</p><div class="score-big">+${gained}</div></div>
+      <button class="btn" id="again">إعادة اللعب</button><button class="btn alt" onclick="home()">القائمة</button>`;
+    document.getElementById("again").onclick=()=>sort(set,key);
+  };
+  render();
+}
+
+home();
+</script>
+</body>
+</html>
